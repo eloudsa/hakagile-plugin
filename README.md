@@ -81,11 +81,9 @@ plugin.
    mkdir -p .claude/skills && ln -s /path/to/hakagile/claude-plugin/skills/hakagile .claude/skills/hakagile
    ```
 
-6. Tell Claude which story to work on, for example "work on HAKA-12", or ask it
-   to take the next one.
-
-As a session starts, a hook tells Claude to name the story of each task. A task
-created without one is refused, and Claude creates it again with the key.
+6. Open a new session, or leave the current one and resume it: a session that was
+   already open has neither the hooks nor the MCP server. Then work as usual. You
+   can also name a story, for example "work on HAKA-12", or ask for the next one.
 
 Expected result: the story's card shows Claude's current task and how many are
 done, and the project header shows "Claude Code: last event just now".
@@ -110,6 +108,19 @@ done, and the project header shows "Claude Code: last event just now".
 The board mirrors your exchanges with Claude: you decide in the conversation, and
 Claude applies it with these tools. You never have to move a card for it, though
 you still can.
+
+You do not have to mention Hakagile. As a session starts or resumes, a hook gives
+Claude these rules:
+
+- A feature, a change of behaviour or a bug fix gets a story. Claude looks for it in the
+  backlog, creates it if none covers your request, and tells you its key.
+- A plan you approved, or one already under way, becomes one story per deliverable
+  that remains, in the order of the plan.
+- Each step is a task of the story, including those handed to subagents.
+- A question, a typo, a wording or a formatting fix creates nothing.
+
+These are instructions, which Claude may miss. Only the story of a task is checked:
+a task that names none is refused.
 
 A story goes to "In progress" only when one of its tasks is in progress.
 

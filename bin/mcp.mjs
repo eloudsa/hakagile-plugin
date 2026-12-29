@@ -23,8 +23,9 @@ const METHODS = {
     capabilities: { tools: {} },
     serverInfo: { name: 'hakagile', version: '0.1.0' },
     instructions:
-      'The backlog of the Hakagile project linked to this repository. Use these tools whenever the user names a ' +
-      'story by its key, asks what to do next or what remains, or when you find work to record for later.',
+      'The backlog of the Hakagile project linked to this repository. Use these tools before any feature, change ' +
+      'of behaviour or bug fix, to find or create its story, and whenever the user names a story by its key, asks what to ' +
+      'do next or what remains, or when you find work to record for later.',
   }),
   ping: () => ({}),
   'tools/list': () => ({ tools: definitions }),

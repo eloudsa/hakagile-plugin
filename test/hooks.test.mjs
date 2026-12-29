@@ -177,6 +177,7 @@ test('the guard asks for a story, only in a linked repository', async (t) => {
   const refused = await guard(undefined);
   assert.equal(refused.code, 2);
   assert.match(refused.out, /metadata \{"story": "<KEY-N>"\}/);
+  assert.match(refused.out, /create_story/);
   assert.equal((await guard({ story: 'TEST-1' })).code, 0);
   assert.equal((await guard({ story: 'unlinked' })).code, 0);
   assert.equal((await guard(undefined, { CLAUDE_PROJECT_DIR: join(s.repo, 'sub') })).code, 2);
@@ -196,6 +197,12 @@ test('a session learns the story rule as it starts, only in a linked repository'
   assert.equal(hookEventName, 'SessionStart');
   assert.match(additionalContext, /metadata \{"story": "<KEY-N>"\}/);
   assert.match(additionalContext, /get_story/);
+  assert.match(additionalContext, /without being asked/);
+  assert.match(additionalContext, /create_story.*requested_by_owner.*start_story/s);
+  assert.match(additionalContext, /plan .*already under way/s);
+  assert.match(additionalContext, /subagent/);
+  assert.doesNotMatch(additionalContext, /minutes/); // Claude finds almost everything quick
+  assert.doesNotMatch(additionalContext, /ask the user/);
   assert.equal(additionalContext.includes('hkg_secret'), false);
   assert.equal((await s.hook('create')).out, '');
 });
