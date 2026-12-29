@@ -133,6 +133,10 @@ The first two end by themselves, once you have answered. They are not blockages:
 they leave the story, its activity and its blockage figures untouched. A turn that
 ends while work goes on in the background is not a wait.
 
+Claude Code does not report the moment you approve a tool, only the end of that
+tool. The permission line therefore stays while an approved command runs. What auto
+mode approves by itself is never reported as a wait.
+
 The line shows on the story whose task the session last started. A session without
 one, or whose story is finished, shows in the project header instead.
 
