@@ -7,7 +7,8 @@ This is slice 1: it is configured by hand until it is packaged as a plugin.
 
 ## Set up a repository
 
-1. Create the project's token in Hakagile. It is shown once.
+1. In Hakagile, open the project, then its `⋯` menu > **Claude Code…** >
+   **Create a token**. It is shown once.
 2. Link the repository. The token is asked for on the terminal and stored in
    `~/.config/hakagile/links.json`, outside the repository.
 
@@ -39,6 +40,9 @@ This is slice 1: it is configured by hand until it is packaged as a plugin.
    ```
 
 4. Tell Claude which story the work belongs to, for example "work on HAKA-12".
+
+Expected result: the story's card shows Claude's current task and how many are
+done, and the project header shows "Claude Code: last event just now".
 
 `node claude-plugin/bin/link.mjs --remove ~/Projects/my-repo` unlinks it.
 
