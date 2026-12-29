@@ -183,6 +183,22 @@ test('the guard asks for a story, only in a linked repository', async (t) => {
   assert.equal((await guard(undefined, { CLAUDE_PROJECT_DIR: `${s.repo}-other` })).code, 0);
 });
 
+test('a session learns the story rule as it starts, only in a linked repository', async (t) => {
+  const s = await setup(t);
+  const start = () => s.run('hooks/report.mjs', JSON.stringify({
+    hook_event_name: 'SessionStart', source: 'startup', session_id: 'a', cwd: s.repo,
+  }));
+  assert.deepEqual(await start(), { code: 0, out: '' });
+  await s.link();
+  const { code, out } = await start();
+  assert.equal(code, 0);
+  const { hookEventName, additionalContext } = JSON.parse(out).hookSpecificOutput;
+  assert.equal(hookEventName, 'SessionStart');
+  assert.match(additionalContext, /metadata \{"story": "<KEY-N>"\}/);
+  assert.equal(additionalContext.includes('hkg_secret'), false);
+  assert.equal((await s.hook('create')).out, '');
+});
+
 test('unlinking stops the reports', async (t) => {
   const s = await setup(t);
   await s.link();

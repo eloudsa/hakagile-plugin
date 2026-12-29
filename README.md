@@ -45,6 +45,9 @@ This is slice 1: it is configured by hand until it is packaged as a plugin.
    the hooks would never run. It needs Claude Code 2.1.233 or later.
 4. Tell Claude which story the work belongs to, for example "work on HAKA-12".
 
+As a session starts, a hook tells Claude to name the story of each task. A task
+created without one is refused, and Claude creates it again with the key.
+
 Expected result: the story's card shows Claude's current task and how many are
 done, and the project header shows "Claude Code: last event just now".
 
