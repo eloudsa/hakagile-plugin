@@ -1,6 +1,6 @@
 ---
-name: hakagile
-description: Working rules for a repository linked to a Hakagile project. Use when the user names a story by its key (for example HAKA-12), asks to work on the backlog, what to do next or what remains, before starting or resuming a feature, a change of behaviour, a bug fix or a plan, before splitting work into tasks, and when you find a bug or an improvement outside the current request.
+name: backlog
+description: Working rules for a repository linked to a Hakagile project, which a session is told as it starts; useless in any other. Use when the user names a story by its key (for example HAKA-12), asks to work on the backlog, what to do next or what remains, before starting or resuming a feature, a change of behaviour, a bug fix or a plan, before splitting work into tasks, and when you find a bug or an improvement outside the current request.
 ---
 
 # Working from the Hakagile backlog

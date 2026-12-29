@@ -1,94 +1,73 @@
 # Hakagile for Claude Code
 
 Lets Claude Code work from a Hakagile project's backlog, and reports its tasks
-under the story they belong to. Spec: [issue 12](https://github.com/eloudsa/hakagile/issues/12).
+under the story they belong to. You follow the work on the board without moving a
+card.
 
-Slices 1 to 3 are done. It is configured by hand until it is packaged as a
-plugin.
+You need Claude Code 2.1.275 or later, Node.js 20 or later, and a project in
+[Hakagile](https://hakagile.app).
 
-## Set up a repository
+## Install, once per machine
 
-1. In Hakagile, open the project, then its `⋯` menu > **Claude Code…** >
-   **Create a token**. It is shown once.
-2. Link the repository. The token is asked for on the terminal and stored in
-   `~/.config/hakagile/links.json`, outside the repository.
+```bash
+claude plugin install hakagile --marketplace eloudsa/hakagile-claude
+```
 
-   ```bash
-   node claude-plugin/bin/link.mjs dev ~/Projects/my-repo
+Expected output: `Successfully installed plugin: hakagile@hakagile`.
+
+This repository is private for now: the machine needs access to it on GitHub, for
+example with `gh auth login` then `gh auth setup-git`.
+
+## Link a repository
+
+1. Open Claude Code in the repository and type:
+
+   ```text
+   /hakagile:link
    ```
 
-   Expected output: `Linked … to <project name> (<KEY>)`.
-3. Add the hooks and the `env` entry to the repository's
-   `.claude/settings.local.json`, replacing `/path/to/hakagile`:
+   Expected result: Claude gives you a code, and Hakagile opens in your browser. If
+   Claude Code was already open when you installed the plugin, type
+   `/reload-plugins` first.
+2. In the browser, check that the code is the same, choose the project and select
+   **Authorize**. A request lasts 10 minutes and works once.
 
-   ```json
-   {
-     "env": { "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1" },
-     "hooks": {
-       "PreToolUse": [
-         { "matcher": "TaskCreate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/guard.mjs" }] }
-       ],
-       "PostToolUse": [
-         { "matcher": "TaskCreate|TaskUpdate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] },
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs", "async": true }] }
-       ],
-       "SessionStart": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] }
-       ],
-       "Stop": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] },
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "PermissionRequest": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "PostToolUseFailure": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs", "async": true }] }
-       ],
-       "StopFailure": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "Interrupt": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "Notification": [
-         { "matcher": "idle_prompt", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "UserPromptSubmit": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ],
-       "SessionEnd": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
-       ]
-     }
-   }
-   ```
+   Expected result: the page says that the repository is linked, and Claude prints
+   `Linked … to <project name> (<KEY>)`.
+3. Open a new Claude Code session in the repository, then work as usual. You can
+   also name a story, for example "work on HAKA-12", or ask for the next one.
 
-   `CLAUDE_CODE_ENABLE_TODO_TOOLS` is required: recent models (Opus 4.8,
-   Sonnet 5 and later) do not get `TaskCreate` and `TaskUpdate` by default, so
-   the hooks would never run. It needs Claude Code 2.1.233 or later.
-4. From the repository, add the MCP server that reads the backlog:
+   Expected result: the story's card shows Claude's current task and how many are
+   done, and the project header shows "Claude Code: last event just now".
 
-   ```bash
-   claude mcp add hakagile -- node /path/to/hakagile/claude-plugin/bin/mcp.mjs
-   ```
+Repeat these steps in each repository and on each machine: each has its own access,
+and linking one does not disconnect the others. In a repository that is not linked,
+the plugin sends nothing and gives Claude no tool.
 
-   Expected output: `Added stdio MCP server hakagile …`. It is stored on this
-   machine, outside the repository.
-5. Add the skill that holds the working rules:
+If you had set up the repository by hand from the Hakagile sources, linking it
+removes that setup, so that no event is sent twice.
 
-   ```bash
-   mkdir -p .claude/skills && ln -s /path/to/hakagile/claude-plugin/skills/hakagile .claude/skills/hakagile
-   ```
+## Check, update, remove
 
-6. Open a new session, or leave the current one and resume it: a session that was
-   already open has neither the hooks nor the MCP server. Then work as usual. You
-   can also name a story, for example "work on HAKA-12", or ask for the next one.
+| To | Do this | Expected result |
+|---|---|---|
+| Check a link | `/hakagile:status` in Claude Code | The project's name, and `Events waiting to be sent: 0` |
+| Update the plugin | `claude plugin marketplace update hakagile && claude plugin update hakagile@hakagile` | The new version, applied to the next session |
+| Update it automatically | `/plugin` > **Marketplaces** > **hakagile** > **Enable auto-update** | Nothing left to do by hand |
+| Unlink a repository | `/hakagile:unlink` in Claude Code | `Unlinked …`; its access is revoked |
+| Revoke every repository of a project | In Hakagile: project menu `⋯` > **Claude Code…** > **Revoke access** | "Access revoked" |
+| Uninstall the plugin | `claude plugin uninstall hakagile@hakagile` | Unlink your repositories first |
 
-Expected result: the story's card shows Claude's current task and how many are
-done, and the project header shows "Claude Code: last event just now".
+## What linking changes on your machine
 
-`node claude-plugin/bin/link.mjs --remove ~/Projects/my-repo` unlinks it.
+- `~/.config/hakagile/links.json` receives the project's token, readable by you only.
+  It is never written in the repository, nor shown to Claude.
+- `.claude/settings.local.json` receives `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`: recent
+  models do not get the task tools without it, and the board would stay still. A
+  plugin cannot set this variable itself. The file is kept out of your commits.
+
+The name of the repository's folder is shown on the authorization page but not sent
+to Hakagile.
 
 ## What Claude can do
 
@@ -176,10 +155,22 @@ written to `~/.local/state/hakagile/hook.log`.
 
 The tools try twice, then tell Claude to go on without the backlog.
 
-## Tests
+## Develop
 
 ```bash
-npm test --prefix claude-plugin
-npm test --prefix functions
-npm run test:emulator --prefix functions
+npm test
+claude plugin validate .
+claude --plugin-dir .
 ```
+
+Expected output: every test passes, `Validation passed`, then a session that uses
+this folder instead of the installed version.
+
+To link a repository to the development environment, run the app on
+`http://localhost:8080` and type `/hakagile:link dev`.
+
+To release, change `version` in `.claude-plugin/plugin.json` and push to `main`:
+installed copies only update when the version changes.
+
+The server side is in the Hakagile repository: `functions/src/claude/` and
+`lib/features/claude/`.

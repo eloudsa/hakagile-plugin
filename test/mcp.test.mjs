@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { realPath } from '../lib/config.mjs';
 
-const SERVER = fileURLToPath(new URL('../bin/mcp.mjs', import.meta.url));
+const SERVER = fileURLToPath(new URL('../scripts/mcp.mjs', import.meta.url));
 
 /** An MCP session in a repository linked to a Hakagile answering [respond]. */
 async function setup(t, respond = () => ({}), { linked = true } = {}) {
@@ -179,4 +179,10 @@ test('it stops with the session', async (t) => {
   const closed = new Promise((r) => s.child.on('close', r));
   s.child.stdin.end();
   assert.equal(await closed, 0);
+});
+
+test('a repository that is not linked is offered nothing', async (t) => {
+  const s = await setup(t, undefined, { linked: false });
+  assert.deepEqual((await s.request('tools/list')).result.tools, []);
+  assert.equal((await s.request('initialize', { protocolVersion: '2025-06-18' })).result.instructions, undefined);
 });

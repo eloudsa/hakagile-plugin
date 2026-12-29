@@ -1,0 +1,12 @@
+{
+  "name": "hakagile",
+  "description": "Hakagile for Claude Code",
+  "owner": { "name": "Said Eloudrhiri" },
+  "plugins": [
+    {
+      "name": "hakagile",
+      "source": "./",
+      "description": "Lets Claude Code work from a Hakagile project's backlog and report its tasks on the board."
+    }
+  ]
+}

@@ -3,12 +3,22 @@
 // Claude Code. Written against the protocol directly: it only serves tools, and
 // the plugin must run without installing anything.
 
+import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 import { findLink } from '../lib/config.mjs';
 import { definitions, findTool, runTool } from '../lib/tools.mjs';
 
+const { version } = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+
+const INSTRUCTIONS =
+  'The backlog of the Hakagile project linked to this repository. Use these tools before any feature, change ' +
+  'of behaviour or bug fix, to find or create its story, and whenever the user names a story by its key, asks what to ' +
+  'do next or what remains, or when you find work to record for later.';
+
+// Read at each call: the repository may be linked during the session.
+const currentLink = () => findLink(process.env.CLAUDE_PROJECT_DIR || process.cwd());
 
 class RpcError extends Error {
   constructor(code, message) {
@@ -21,20 +31,16 @@ const METHODS = {
   initialize: ({ protocolVersion }) => ({
     protocolVersion: VERSIONS.includes(protocolVersion) ? protocolVersion : VERSIONS[0],
     capabilities: { tools: {} },
-    serverInfo: { name: 'hakagile', version: '0.1.0' },
-    instructions:
-      'The backlog of the Hakagile project linked to this repository. Use these tools before any feature, change ' +
-      'of behaviour or bug fix, to find or create its story, and whenever the user names a story by its key, asks what to ' +
-      'do next or what remains, or when you find work to record for later.',
+    serverInfo: { name: 'hakagile', version },
+    // The plugin is enabled in every repository: say nothing where none is linked.
+    instructions: currentLink() ? INSTRUCTIONS : undefined,
   }),
   ping: () => ({}),
-  'tools/list': () => ({ tools: definitions }),
+  'tools/list': () => ({ tools: currentLink() ? definitions : [] }),
   'tools/call': async ({ name, arguments: args }) => {
     const tool = findTool(name);
     if (!tool) throw new RpcError(-32602, `Unknown tool: ${name}`);
-    // Read at each call: the repository may be linked during the session.
-    const link = findLink(process.env.CLAUDE_PROJECT_DIR || process.cwd());
-    const { failed, text } = await runTool(tool, args ?? {}, link);
+    const { failed, text } = await runTool(tool, args ?? {}, currentLink());
     return { content: [{ type: 'text', text }], isError: failed };
   },
 };

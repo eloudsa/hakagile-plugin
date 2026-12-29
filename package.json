@@ -1,9 +1,8 @@
 {
-  "name": "hakagile-claude-plugin",
-  "version": "0.1.0",
+  "name": "hakagile-claude",
   "private": true,
   "type": "module",
-  "description": "Reports Claude Code tasks to a Hakagile project.",
+  "description": "Hakagile plugin for Claude Code.",
   "engines": {
     "node": ">=20"
   },
