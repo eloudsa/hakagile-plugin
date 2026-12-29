@@ -17,11 +17,12 @@ This is slice 1: it is configured by hand until it is packaged as a plugin.
    ```
 
    Expected output: `Linked … to <project name> (<KEY>)`.
-3. Add the hooks to the repository's `.claude/settings.local.json`, replacing
-   `/path/to/hakagile`:
+3. Add the hooks and the `env` entry to the repository's
+   `.claude/settings.local.json`, replacing `/path/to/hakagile`:
 
    ```json
    {
+     "env": { "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1" },
      "hooks": {
        "PreToolUse": [
          { "matcher": "TaskCreate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/guard.mjs" }] }
@@ -39,6 +40,9 @@ This is slice 1: it is configured by hand until it is packaged as a plugin.
    }
    ```
 
+   `CLAUDE_CODE_ENABLE_TODO_TOOLS` is required: recent models (Opus 4.8,
+   Sonnet 5 and later) do not get `TaskCreate` and `TaskUpdate` by default, so
+   the hooks would never run. It needs Claude Code 2.1.233 or later.
 4. Tell Claude which story the work belongs to, for example "work on HAKA-12".
 
 Expected result: the story's card shows Claude's current task and how many are
