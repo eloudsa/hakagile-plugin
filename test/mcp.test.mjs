@@ -67,10 +67,12 @@ test('it introduces itself, whether or not the client names a version it knows',
   assert.deepEqual((await s.request('ping')).result, {});
 });
 
-test('it offers the backlog tools, none of which finishes a story', async (t) => {
+test('it offers the backlog tools, and says which ones only read', async (t) => {
   const s = await setup(t);
   const { tools } = (await s.request('tools/list')).result;
-  assert.deepEqual(tools.map((x) => x.name), ['list_backlog', 'next_story', 'get_story', 'create_story', 'start_story']);
+  assert.deepEqual(tools.map((x) => x.name), [
+    'list_backlog', 'next_story', 'get_story', 'create_story', 'update_story', 'rank_stories', 'start_story', 'finish_story',
+  ]);
   assert.deepEqual(tools.filter((x) => x.annotations.readOnlyHint).map((x) => x.name), ['list_backlog', 'next_story', 'get_story']);
   for (const { inputSchema, description } of tools) {
     assert.equal(inputSchema.type, 'object');
@@ -91,14 +93,26 @@ test('each tool sends its own action and arguments, and nothing else', async (t)
   await s.tool('list_backlog');
   await s.tool('next_story');
   await s.tool('start_story', { key: 'TEST-1', owner_confirmed: true, cwd: '/secret' });
-  await s.tool('create_story', { type: 'bug', title: 'A', description: 'B', acceptance_criteria: ['C'], cwd: '/secret' });
-  const [list, next, start, create] = s.requests.map((r) => r.body);
+  await s.tool('create_story', {
+    type: 'bug', title: 'A', description: 'B', acceptance_criteria: ['C'], requested_by_owner: true, cwd: '/secret',
+  });
+  await s.tool('update_story', {
+    key: 'TEST-1', title: 'A', description: '', acceptance_criteria: [{ title: 'C', met: true, cwd: '/secret' }], cwd: '/secret',
+  });
+  await s.tool('rank_stories', { keys: ['TEST-2', 'TEST-1'], after: 'TEST-3', cwd: '/secret' });
+  await s.tool('finish_story', { key: 'TEST-1', owner_confirmed: true, cwd: '/secret' });
+  const [list, next, start, create, update, rank, finish] = s.requests.map((r) => r.body);
   assert.deepEqual(list, { action: 'list' });
   assert.deepEqual(next, { action: 'next' });
   assert.deepEqual(start, { action: 'start', key: 'TEST-1', ownerConfirmed: true });
   const { requestId, ...story } = create;
   assert.ok(requestId);
-  assert.deepEqual(story, { action: 'create', type: 'bug', title: 'A', description: 'B', acceptanceCriteria: ['C'] });
+  assert.deepEqual(story, { action: 'create', type: 'bug', title: 'A', description: 'B', acceptanceCriteria: ['C'], ownerRequested: true });
+  assert.deepEqual(update, {
+    action: 'update', key: 'TEST-1', title: 'A', description: '', acceptanceCriteria: [{ title: 'C', met: true }],
+  });
+  assert.deepEqual(rank, { action: 'rank', keys: ['TEST-2', 'TEST-1'], after: 'TEST-3' });
+  assert.deepEqual(finish, { action: 'finish', key: 'TEST-1', ownerConfirmed: true });
 });
 
 test('a creation cut short is retried as the same request', async (t) => {
@@ -115,6 +129,9 @@ test('a refusal tells Claude what to do', async (t) => {
     [{ status: 409, json: { error: 'not_prioritised' } }, /ask the owner/i],
     [{ status: 409, json: { error: 'blocked' } }, /blocked/i],
     [{ status: 409, json: { error: 'done' } }, /only the owner/i],
+    [{ status: 409, json: { error: 'not_validated' } }, /owner_confirmed/],
+    [{ status: 409, json: { error: 'open_subtasks' } }, /sub-task/i],
+    [{ status: 409, json: { error: 'not_in_backlog' } }, /start column/i],
     [{ status: 404, json: { error: 'unknown_story' } }, /no story/i],
     [{ status: 400, json: { error: 'invalid_request', message: 'title is too long' } }, /title is too long/],
     [{ status: 401, json: { error: 'invalid_token' } }, /link/i],
@@ -148,7 +165,7 @@ test('bad messages get an error and never end the server', async (t) => {
   s.write('not json');
   assert.equal((await s.next()).error.code, -32700);
   assert.equal((await s.request('resources/list')).error.code, -32601);
-  assert.equal((await s.request('tools/call', { name: 'finish_story' })).error.code, -32602);
+  assert.equal((await s.request('tools/call', { name: 'delete_story' })).error.code, -32602);
   assert.deepEqual((await s.request('ping')).result, {});
 });
 

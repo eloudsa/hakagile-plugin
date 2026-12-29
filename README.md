@@ -77,12 +77,24 @@ done, and the project header shows "Claude Code: last event just now".
 | `next_story` | Reads the first story of the start column that is prioritised and not blocked |
 | `get_story` | Reads a story: description, acceptance criteria, solution, tasks, comments, names of attachments |
 | `create_story` | Adds a story or a bug at the bottom of the start column |
+| `update_story` | Changes a story's title, description or acceptance criteria |
+| `rank_stories` | Ranks stories of the start column in the order you gave, at the top or after another story |
 | `start_story` | Takes a story on: it moves to the column before "In progress", such as "In Analysis", when the board has one |
+| `finish_story` | Moves a story to Done, once you have validated it |
+
+The board mirrors your exchanges with Claude: you decide in the conversation, and
+Claude applies it with these tools. You never have to move a card for it, though
+you still can.
 
 A story goes to "In progress" only when one of its tasks is in progress.
 
-A story created by Claude is *proposed*: Claude does not start it until you move
-it on the board or ask for it. No tool moves a story to Done.
+A story you ask for enters the backlog directly. One that Claude creates on its
+own is *proposed*: Claude does not start it until you agree to it in the
+conversation, or move it on the board.
+
+`finish_story` is refused unless Claude states that you validated the story. This
+relies on Claude reporting your word faithfully: the server cannot read the
+conversation. Each change is signed "Claude Code" in the story's activity.
 
 ## What is sent
 
@@ -90,8 +102,8 @@ By the hooks: event type, session id (or shared task list id), task id, task tit
 status and time. Nothing else: `lib/filter.mjs` builds each event from that list,
 and a test fails if any other field gets through.
 
-By the tools: the key of the story, and for a new story the type, title,
-description and acceptance criteria that Claude writes.
+By the tools: the keys of the stories, your agreement when a tool needs it, and
+the type, title, description and acceptance criteria that Claude writes.
 
 ## When Hakagile cannot be reached
 

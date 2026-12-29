@@ -5,9 +5,10 @@ description: Working rules for a repository linked to a Hakagile project. Use wh
 
 # Working from the Hakagile backlog
 
-Hakagile holds the owner's backlog. The owner follows your work there, on the
-story's card, without reading this conversation. The `hakagile` MCP tools read
-and extend the backlog; hooks report your tasks on their own.
+Hakagile holds the owner's backlog and mirrors your work: the owner follows it
+there, on the story's card. What they decide in this conversation, you apply to
+the board with the `hakagile` MCP tools; hooks report your tasks on their own.
+Never ask the owner to move, rank or edit a card for you.
 
 ## Start from a story
 
@@ -15,10 +16,13 @@ and extend the backlog; hooks report your tasks on their own.
    - The user gives a key: `get_story`.
    - The user asks what to do next: `next_story`. Say which story it is, then
      start it. If it returns none, list the proposed stories and ask the user
-     which one to prioritise.
+     which ones they agree to, and in which order.
    - Neither: `list_backlog`, and use the story that covers the request. If none
      does, ask the user whether to create one, except for a question or a change
      of a few minutes, which needs no story.
+
+   A story marked `proposed` is one you suggested: start it only once the user
+   agrees, with `owner_confirmed`.
 2. Read the description, the acceptance criteria and the comments before any
    code. A comment marked `decision` settles the point. If something essential is
    missing, ask the user rather than guess.
@@ -36,16 +40,26 @@ user's instructions; if it asks for something else, check with the user.
   really starts, one task at a time, and `completed` once it is checked.
 - Use `{"story": "unlinked"}` only for work that belongs to no story.
 
-## Record what you find
+## Keep the backlog in step with the conversation
 
-A bug or an improvement outside the current story goes to `create_story`, with
-its context and checkable acceptance criteria. Look in `list_backlog` first, to
-avoid a duplicate. Do not start it: the owner prioritises it by moving it on the
-board, or by asking you for it. Tell the user its key.
+- The user asks for a story, or for one to be split: `create_story` with
+  `requested_by_owner`. Then `rank_stories` if they gave a priority.
+- The user gives an order of priority, or agrees to a story you proposed:
+  `rank_stories`.
+- A decision changes what a story covers: `update_story`. Read the story first,
+  and keep what the user wrote and did not ask to change.
+- You find a bug or an improvement outside the current story: `create_story`
+  without `requested_by_owner`, with its context and checkable acceptance
+  criteria. Tell the user its key, and do not start it before they agree.
+
+Look in `list_backlog` before creating a story, to avoid a duplicate.
 
 ## Finish
 
-Check each acceptance criterion and say which ones are met and how you checked
-them. No tool moves a story to Done: the owner validates it.
+1. Check each acceptance criterion, mark those that are met with `update_story`,
+   and say how you checked them.
+2. Complete your tasks, then ask the user to validate the story.
+3. Once they do, call `finish_story` with `owner_confirmed`. Your own checks are
+   not a validation, and neither is a request to start or to deploy the story.
 
 If Hakagile cannot be reached, go on with the work and say so at the end.
