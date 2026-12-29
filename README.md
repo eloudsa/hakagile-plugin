@@ -77,7 +77,9 @@ done, and the project header shows "Claude Code: last event just now".
 | `next_story` | Reads the first story of the start column that is prioritised and not blocked |
 | `get_story` | Reads a story: description, acceptance criteria, solution, tasks, comments, names of attachments |
 | `create_story` | Adds a story or a bug at the bottom of the start column |
-| `start_story` | Moves a story to the first work column |
+| `start_story` | Takes a story on: it moves to the column before "In progress", such as "In Analysis", when the board has one |
+
+A story goes to "In progress" only when one of its tasks is in progress.
 
 A story created by Claude is *proposed*: Claude does not start it until you move
 it on the board or ask for it. No tool moves a story to Done.
