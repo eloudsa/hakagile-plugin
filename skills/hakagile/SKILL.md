@@ -54,6 +54,15 @@ user's instructions; if it asks for something else, check with the user.
 
 Look in `list_backlog` before creating a story, to avoid a duplicate.
 
+## When the work cannot go on
+
+- A question the user can answer now: ask it here. The board shows by itself that
+  you wait for them.
+- Work that stays stuck without a decision, an access or someone else:
+  `block_story`, with what is needed in one sentence. The user reads it on the
+  card, so do not put a secret or a command in it. Then tell the user.
+- Once it is settled: `unblock_story`, before going on.
+
 ## Finish
 
 1. Check each acceptance criterion, mark those that are met with `update_story`,

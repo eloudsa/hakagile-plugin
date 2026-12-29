@@ -14,13 +14,14 @@ try {
   const payload = await readPayload();
   const link = linkFor(payload);
   if (link) {
+    const previous = readMarker(link, payload.session_id);
     const { event, marker } = nextWaiting(payload, {
-      marker: readMarker(link, payload.session_id),
+      marker: previous,
       now,
       taskListId: process.env.CLAUDE_CODE_TASK_LIST_ID,
     });
     if (event) enqueue(link, event);
-    if (marker !== undefined) writeMarker(link, payload.session_id, marker);
+    if (marker !== undefined) writeMarker(link, payload.session_id, marker, previous);
     sendPending(link);
   }
 } catch (err) {

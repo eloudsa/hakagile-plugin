@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 
-import { nextWaiting } from '../lib/waiting.mjs';
+import { nextWaiting, readMarker, writeMarker } from '../lib/waiting.mjs';
 
 // The fields each event really carries, seen with Claude Code 2.1.358.
 const payload = (hook_event_name, fields = {}) => ({
@@ -113,4 +116,15 @@ test('an unknown event or a payload without a session is ignored', () => {
   assert.deepEqual(nextWaiting(payload('PreCompact'), { marker: null, now: 42 }), {});
   assert.deepEqual(nextWaiting({ hook_event_name: 'Stop' }, { marker: null, now: 42 }), {});
   assert.deepEqual(nextWaiting(null, { marker: null, now: 42 }), {});
+});
+
+test('ending a wait leaves alone a newer one, recorded meanwhile by another hook', () => {
+  process.env.HAKAGILE_STATE_DIR = mkdtempSync(join(tmpdir(), 'hakagile-'));
+  const link = { root: '/repo' };
+  const [older, newer] = [{ at: 1 }, { at: 2 }];
+  writeMarker(link, 's', newer);
+  writeMarker(link, 's', null, older);
+  assert.deepEqual(readMarker(link, 's'), newer);
+  writeMarker(link, 's', null, newer);
+  assert.equal(readMarker(link, 's'), null);
 });

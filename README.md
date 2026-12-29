@@ -3,7 +3,7 @@
 Lets Claude Code work from a Hakagile project's backlog, and reports its tasks
 under the story they belong to. Spec: [issue 12](https://github.com/eloudsa/hakagile/issues/12).
 
-Slices 1 and 2 are done. It is configured by hand until it is packaged as a
+Slices 1 to 3 are done. It is configured by hand until it is packaged as a
 plugin.
 
 ## Set up a repository
@@ -29,13 +29,36 @@ plugin.
          { "matcher": "TaskCreate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/guard.mjs" }] }
        ],
        "PostToolUse": [
-         { "matcher": "TaskCreate|TaskUpdate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] }
+         { "matcher": "TaskCreate|TaskUpdate", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] },
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs", "async": true }] }
        ],
        "SessionStart": [
          { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] }
        ],
        "Stop": [
-         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] }
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/report.mjs" }] },
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "PermissionRequest": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "PostToolUseFailure": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs", "async": true }] }
+       ],
+       "StopFailure": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "Interrupt": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "Notification": [
+         { "matcher": "idle_prompt", "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "UserPromptSubmit": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
+       ],
+       "SessionEnd": [
+         { "hooks": [{ "type": "command", "command": "node /path/to/hakagile/claude-plugin/hooks/waiting.mjs" }] }
        ]
      }
    }
@@ -80,6 +103,8 @@ done, and the project header shows "Claude Code: last event just now".
 | `update_story` | Changes a story's title, description or acceptance criteria |
 | `rank_stories` | Ranks stories of the start column in the order you gave, at the top or after another story |
 | `start_story` | Takes a story on: it moves to the column before "In progress", such as "In Analysis", when the board has one |
+| `block_story` | Marks a story as blocked, with what it needs to go on; its column does not change |
+| `unblock_story` | Removes the blockage |
 | `finish_story` | Moves a story to Done, once you have validated it |
 
 The board mirrors your exchanges with Claude: you decide in the conversation, and
@@ -96,14 +121,36 @@ conversation, or move it on the board.
 relies on Claude reporting your word faithfully: the server cannot read the
 conversation. Each change is signed "Claude Code" in the story's activity.
 
+## When Claude waits for you
+
+| State | When | On the board |
+|---|---|---|
+| Permission | Claude Code asks to run a tool | An amber line on the story's card, with the tool's name |
+| Answer | Claude asks a question, submits a plan, has finished its turn or was interrupted | An amber line on the story's card |
+| Blocked | Claude called `block_story` | A red card, with the reason |
+
+The first two end by themselves, once you have answered. They are not blockages:
+they leave the story, its activity and its blockage figures untouched. A turn that
+ends while work goes on in the background is not a wait.
+
+The line shows on the story whose task the session last started. A session without
+one, or whose story is finished, shows in the project header instead.
+
+The header counts the stories that need you. This count narrows the board to them,
+which the HQL query `waiting = me` does too; `permission`, `answer` and `blocked`
+tell them apart.
+
 ## What is sent
 
 By the hooks: event type, session id (or shared task list id), task id, task title, story key,
-status and time. Nothing else: `lib/filter.mjs` builds each event from that list,
-and a test fails if any other field gets through.
+status and time; and, for a wait, its kind, its time and the name of the tool to
+approve. Nothing else: `lib/filter.mjs` and `lib/waiting.mjs` build each event from
+that list, and a test fails if any other field gets through. The question, the
+command to approve and Claude's answers stay on your machine.
 
 By the tools: the keys of the stories, your agreement when a tool needs it, and
-the type, title, description and acceptance criteria that Claude writes.
+the type, title, description, acceptance criteria and reason of a blockage that
+Claude writes.
 
 ## When Hakagile cannot be reached
 
