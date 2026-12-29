@@ -1,0 +1,291 @@
+{
+  "create": {
+    "taskListId": null,
+    "payload": {
+      "session_id": "0c7f7bff-15a8-4fe4-921d-6f55bd4fb1e9",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "89d8783a-390f-4876-b8ee-141102781526",
+      "permission_mode": "acceptEdits",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskCreate",
+      "tool_input": {
+        "subject": "Alpha",
+        "description": "Alpha",
+        "metadata": {
+          "story": "TEST-1"
+        }
+      },
+      "tool_response": {
+        "task": {
+          "id": "1",
+          "subject": "Alpha",
+          "description": "Alpha"
+        }
+      },
+      "tool_use_id": "toolu_01W54hWTGXJYsSUEuVkfDec8",
+      "duration_ms": 2
+    }
+  },
+  "start": {
+    "taskListId": null,
+    "payload": {
+      "session_id": "0c7f7bff-15a8-4fe4-921d-6f55bd4fb1e9",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "89d8783a-390f-4876-b8ee-141102781526",
+      "permission_mode": "acceptEdits",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskUpdate",
+      "tool_input": {
+        "taskId": "1",
+        "status": "in_progress"
+      },
+      "tool_response": {
+        "success": true,
+        "taskId": "1",
+        "updatedFields": [
+          "status"
+        ],
+        "statusChange": {
+          "from": "pending",
+          "to": "in_progress"
+        }
+      },
+      "tool_use_id": "toolu_01ErkCA7zyeUeiChdBf4AoQg",
+      "duration_ms": 1
+    }
+  },
+  "complete-after-resume": {
+    "taskListId": null,
+    "payload": {
+      "session_id": "0c7f7bff-15a8-4fe4-921d-6f55bd4fb1e9",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "0b695977-96d9-4927-9b5b-9abaae5aed7d",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskUpdate",
+      "tool_input": {
+        "taskId": "1",
+        "status": "completed"
+      },
+      "tool_response": {
+        "success": true,
+        "taskId": "1",
+        "updatedFields": [
+          "status"
+        ],
+        "statusChange": {
+          "from": "in_progress",
+          "to": "completed"
+        }
+      },
+      "tool_use_id": "toolu_01B9SQtsuVMdKGZhrd67ZxNq",
+      "duration_ms": 2
+    }
+  },
+  "create-in-subagent": {
+    "taskListId": null,
+    "payload": {
+      "session_id": "0c7f7bff-15a8-4fe4-921d-6f55bd4fb1e9",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "9a82da95-a949-475d-b71d-5111ae6af178",
+      "permission_mode": "default",
+      "agent_id": "a420e57d6cbaaaa5f",
+      "agent_type": "general-purpose",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskCreate",
+      "tool_input": {
+        "subject": "Gamma",
+        "description": "Gamma",
+        "metadata": {
+          "story": "TEST-1"
+        }
+      },
+      "tool_response": {
+        "task": {
+          "id": "3",
+          "subject": "Gamma",
+          "description": "Gamma"
+        }
+      },
+      "tool_use_id": "toolu_019HEhWeGANMciaX2SDX8Z3c",
+      "duration_ms": 1
+    }
+  },
+  "delete-in-subagent": {
+    "taskListId": null,
+    "payload": {
+      "session_id": "0c7f7bff-15a8-4fe4-921d-6f55bd4fb1e9",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "9a82da95-a949-475d-b71d-5111ae6af178",
+      "permission_mode": "default",
+      "agent_id": "a420e57d6cbaaaa5f",
+      "agent_type": "general-purpose",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskUpdate",
+      "tool_input": {
+        "taskId": "3",
+        "status": "deleted"
+      },
+      "tool_response": {
+        "success": true,
+        "taskId": "3",
+        "updatedFields": [
+          "deleted"
+        ],
+        "statusChange": {
+          "from": "pending",
+          "to": "deleted"
+        }
+      },
+      "tool_use_id": "toolu_01DECkCHGtgdj8aWe688NYZQ",
+      "duration_ms": 2
+    }
+  },
+  "create-shared-list": {
+    "taskListId": "shared-test",
+    "payload": {
+      "session_id": "29cc2ed1-7eb2-4148-aa77-c1d31c189152",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "59040d11-fa43-4856-b060-bd643a2a456c",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskCreate",
+      "tool_input": {
+        "subject": "Alpha",
+        "description": "Alpha",
+        "metadata": {
+          "story": "TEST-1"
+        }
+      },
+      "tool_response": {
+        "task": {
+          "id": "1",
+          "subject": "Alpha",
+          "description": "Alpha"
+        }
+      },
+      "tool_use_id": "toolu_01CrHbnS2cBtcvXYNaGwaRq5",
+      "duration_ms": 0
+    }
+  },
+  "start-shared-list": {
+    "taskListId": "shared-test",
+    "payload": {
+      "session_id": "29cc2ed1-7eb2-4148-aa77-c1d31c189152",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "59040d11-fa43-4856-b060-bd643a2a456c",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskUpdate",
+      "tool_input": {
+        "taskId": "1",
+        "status": "in_progress"
+      },
+      "tool_response": {
+        "success": true,
+        "taskId": "1",
+        "updatedFields": [
+          "status"
+        ],
+        "statusChange": {
+          "from": "pending",
+          "to": "in_progress"
+        }
+      },
+      "tool_use_id": "toolu_017pwG4fdmCCofUuqnX27LGi",
+      "duration_ms": 2
+    }
+  },
+  "complete-shared-list-other-session": {
+    "taskListId": "shared-test",
+    "payload": {
+      "session_id": "130c7d29-fe07-4bd1-8703-32ee747f159a",
+      "transcript_path": "/Users/me/.claude/projects/secret/transcript.jsonl",
+      "cwd": "/Users/me/secret-repo",
+      "prompt_id": "33527fa1-d937-45fb-b0cf-90df1ac923af",
+      "permission_mode": "default",
+      "effort": {
+        "level": "medium"
+      },
+      "model": "claude-haiku-5-5",
+      "context_window": {
+        "context_window_size": 1000000
+      },
+      "hook_event_name": "PostToolUse",
+      "tool_name": "TaskUpdate",
+      "tool_input": {
+        "taskId": "1",
+        "status": "completed"
+      },
+      "tool_response": {
+        "success": true,
+        "taskId": "1",
+        "updatedFields": [
+          "status"
+        ],
+        "statusChange": {
+          "from": "in_progress",
+          "to": "completed"
+        }
+      },
+      "tool_use_id": "toolu_01EczgPmbUbAgoLwGSi22CDk",
+      "duration_ms": 1
+    }
+  }
+}

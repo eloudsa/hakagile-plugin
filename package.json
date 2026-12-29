@@ -1,0 +1,13 @@
+{
+  "name": "hakagile-claude-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reports Claude Code tasks to a Hakagile project.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs'"
+  }
+}
