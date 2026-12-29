@@ -195,6 +195,7 @@ test('a session learns the story rule as it starts, only in a linked repository'
   const { hookEventName, additionalContext } = JSON.parse(out).hookSpecificOutput;
   assert.equal(hookEventName, 'SessionStart');
   assert.match(additionalContext, /metadata \{"story": "<KEY-N>"\}/);
+  assert.match(additionalContext, /get_story/);
   assert.equal(additionalContext.includes('hkg_secret'), false);
   assert.equal((await s.hook('create')).out, '');
 });

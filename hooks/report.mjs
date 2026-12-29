@@ -24,7 +24,8 @@ try {
           additionalContext:
             'This repository is linked to a Hakagile project, which shows your tasks on the board. ' +
             `When you split work into tasks, track them with TaskCreate and TaskUpdate. ${STORY_RULE} ` +
-            'The key is all you need: the story itself cannot be read from here, so do not search for it.',
+            'Read a story with the get_story tool of the hakagile MCP server, and do not look for it anywhere else: ' +
+            'without that tool, its key is all you need.',
         },
       }));
     }
