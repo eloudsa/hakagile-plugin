@@ -6,12 +6,9 @@
 //
 // Always exits 0 and reports no error: Hakagile must never disturb a session.
 
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-
 import { toEvent } from '../lib/filter.mjs';
-import { STORY_RULE, linkFor, readPayload } from '../lib/hook.mjs';
-import { enqueue, log, pending } from '../lib/queue.mjs';
+import { STORY_RULE, linkFor, readPayload, sendPending } from '../lib/hook.mjs';
+import { enqueue, log } from '../lib/queue.mjs';
 
 try {
   const payload = await readPayload();
@@ -34,12 +31,7 @@ try {
       now: Date.now(),
     });
     if (event) enqueue(link, event);
-    if (pending(link).length > 0) {
-      const sender = fileURLToPath(new URL('../bin/flush.mjs', import.meta.url));
-      spawn(process.execPath, [sender, link.root], { detached: true, stdio: 'ignore' })
-        .on('error', (err) => log(`sender not started: ${err.message}`))
-        .unref();
-    }
+    sendPending(link);
   }
 } catch (err) {
   log(`hook failed: ${err.message}`);

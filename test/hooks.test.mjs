@@ -200,6 +200,24 @@ test('a session learns the story rule as it starts, only in a linked repository'
   assert.equal((await s.hook('create')).out, '');
 });
 
+test('a wait and its end are reported from one hook to the next', async (t) => {
+  const s = await setup(t);
+  const waiting = (hook_event_name, fields) => s.run('hooks/waiting.mjs', JSON.stringify({
+    hook_event_name, session_id: 'a', cwd: s.repo, ...fields,
+  }));
+  assert.deepEqual(await waiting('Stop'), { code: 0, out: '' });
+  assert.deepEqual(s.queued(), []);
+  await s.link();
+  const tool = { tool_name: 'Bash', tool_input: { command: 'secret' } };
+  for (const [name, fields] of [['PermissionRequest', tool], ['PostToolUse', tool], ['PostToolUse', tool], ['Stop'], ['UserPromptSubmit']]) {
+    assert.deepEqual(await waiting(name, fields), { code: 0, out: '' });
+  }
+  await until(() => sent(s.requests).length === 4);
+  assert.deepEqual(sent(s.requests).map((e) => e.waiting), ['permission', 'none', 'answer', 'none']);
+  assert.equal(JSON.stringify(sent(s.requests)).includes('secret'), false);
+  assert.deepEqual(await s.run('hooks/waiting.mjs', 'not json'), { code: 0, out: '' });
+});
+
 test('unlinking stops the reports', async (t) => {
   const s = await setup(t);
   await s.link();

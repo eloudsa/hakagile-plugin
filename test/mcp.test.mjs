@@ -71,7 +71,8 @@ test('it offers the backlog tools, and says which ones only read', async (t) => 
   const s = await setup(t);
   const { tools } = (await s.request('tools/list')).result;
   assert.deepEqual(tools.map((x) => x.name), [
-    'list_backlog', 'next_story', 'get_story', 'create_story', 'update_story', 'rank_stories', 'start_story', 'finish_story',
+    'list_backlog', 'next_story', 'get_story', 'create_story', 'update_story', 'rank_stories', 'start_story', 'block_story',
+    'unblock_story', 'finish_story',
   ]);
   assert.deepEqual(tools.filter((x) => x.annotations.readOnlyHint).map((x) => x.name), ['list_backlog', 'next_story', 'get_story']);
   for (const { inputSchema, description } of tools) {
@@ -101,7 +102,9 @@ test('each tool sends its own action and arguments, and nothing else', async (t)
   });
   await s.tool('rank_stories', { keys: ['TEST-2', 'TEST-1'], after: 'TEST-3', cwd: '/secret' });
   await s.tool('finish_story', { key: 'TEST-1', owner_confirmed: true, cwd: '/secret' });
-  const [list, next, start, create, update, rank, finish] = s.requests.map((r) => r.body);
+  await s.tool('block_story', { key: 'TEST-1', reason: 'Which project?', cwd: '/secret' });
+  await s.tool('unblock_story', { key: 'TEST-1', cwd: '/secret' });
+  const [list, next, start, create, update, rank, finish, block, unblock] = s.requests.map((r) => r.body);
   assert.deepEqual(list, { action: 'list' });
   assert.deepEqual(next, { action: 'next' });
   assert.deepEqual(start, { action: 'start', key: 'TEST-1', ownerConfirmed: true });
@@ -113,6 +116,8 @@ test('each tool sends its own action and arguments, and nothing else', async (t)
   });
   assert.deepEqual(rank, { action: 'rank', keys: ['TEST-2', 'TEST-1'], after: 'TEST-3' });
   assert.deepEqual(finish, { action: 'finish', key: 'TEST-1', ownerConfirmed: true });
+  assert.deepEqual(block, { action: 'block', key: 'TEST-1', reason: 'Which project?' });
+  assert.deepEqual(unblock, { action: 'unblock', key: 'TEST-1' });
 });
 
 test('a creation cut short is retried as the same request', async (t) => {
