@@ -187,6 +187,7 @@ test('a session learns the story rule as it starts, only in a linked repository'
   assert.match(additionalContext, /create_story.*requested_by_owner.*start_story/s);
   assert.match(additionalContext, /plan .*already under way/s);
   assert.match(additionalContext, /subagent/);
+  assert.match(additionalContext, /asking the owner to validate it.*what to try.*finish_story only once/s);
   assert.doesNotMatch(additionalContext, /minutes/); // Claude finds almost everything quick
   assert.doesNotMatch(additionalContext, /ask the user/);
   assert.equal(additionalContext.includes('hkg_secret'), false);

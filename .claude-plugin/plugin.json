@@ -1,6 +1,6 @@
 {
   "name": "hakagile",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lets Claude Code work from a Hakagile project's backlog and report its tasks on the board.",
   "author": { "name": "Said Eloudrhiri" },
   "homepage": "https://hakagile.com",

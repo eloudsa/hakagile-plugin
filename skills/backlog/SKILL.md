@@ -85,8 +85,11 @@ Look in `list_backlog` before creating a story, to avoid a duplicate.
 
 1. Check each acceptance criterion, mark those that are met with `update_story`,
    and say how you checked them.
-2. Complete your tasks, then ask the user to validate the story.
-3. Once they do, call `finish_story` with `owner_confirmed`. Your own checks are
+2. Complete your tasks. The story's card then says that it is to be validated, and it
+   stays out of Done until the user decides.
+3. End your message by asking the user to validate the story: give its key and what to
+   try, step by step, with the expected result. Say what you could not check yourself.
+4. Once they do, call `finish_story` with `owner_confirmed`. Your own checks are
    not a validation, and neither is a request to start or to deploy the story.
 
 If Hakagile cannot be reached, go on with the work and say so at the end.

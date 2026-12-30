@@ -118,6 +118,7 @@ conversation. Each change is signed "Claude Code" in the story's activity.
 | Permission | Claude Code asks to run a tool | An amber line on the story's card, with the tool's name |
 | Answer | Claude asks a question, submits a plan, has finished its turn or was interrupted | An amber line on the story's card |
 | Blocked | Claude called `block_story` | A red card, with the reason |
+| To validate | All the tasks of the story are done | "To validate" on the story's card, with a **Validate** button that moves it to Done |
 
 The first two end by themselves, once you have answered. They are not blockages:
 they leave the story, its activity and its blockage figures untouched. A turn that
@@ -131,8 +132,8 @@ The line shows on the story whose task the session last started. A session witho
 one, or whose story is finished, shows in the project header instead.
 
 The header counts the stories that need you. This count narrows the board to them,
-which the HQL query `waiting = me` does too; `permission`, `answer` and `blocked`
-tell them apart.
+which the HQL query `waiting = me` does too; `permission`, `answer`, `blocked` and
+`validation` tell them apart.
 
 ## What is sent
 
