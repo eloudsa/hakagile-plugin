@@ -53,7 +53,7 @@ Expected output: `Successfully installed plugin: hakagile@hakagile`.
    also name a story, for example "work on HAKA-12", or ask for the next one.
 
    Expected result: the story's card shows Claude's current task and how many are
-   done, and the project header shows "Claude Code: last event just now".
+   done, and the project header shows "1 agent, last event just now".
 
 Repeat these steps in each repository and on each machine: each has its own access,
 and linking one does not disconnect the others. In a repository that is not linked,
@@ -190,7 +190,7 @@ conversation, or move it on the board.
 
 `finish_story` is refused unless Claude states that you validated the story. This
 relies on Claude reporting your word faithfully: the server cannot read the
-conversation. Each change is signed "Claude Code" in the story's activity.
+conversation. Each change is signed "Claude Code for" and your name in the story's activity.
 
 ## When Claude waits for you
 
