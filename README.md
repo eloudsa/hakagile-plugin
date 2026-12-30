@@ -11,6 +11,10 @@ project's board, its work items, meetings, impediments, decisions and flow metri
 It suits people who follow their own projects, and consultants who keep their own
 view of the work next to their client's tool.
 
+This plugin is optional. Hakagile works fully without Claude Code: you then create the
+cards and move them yourself. You choose project by project, and you can still change
+everything by hand on the board of a linked project.
+
 - **[hakagile.com](https://hakagile.com)** presents the product, in English and French.
 - **[hakagile.app](https://hakagile.app)** is the application. It runs in the browser.
   Access is granted on request: [request access](https://hakagile.app/request-access).
