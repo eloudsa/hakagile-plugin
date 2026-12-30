@@ -4,8 +4,22 @@ Lets Claude Code work from a Hakagile project's backlog, and reports its tasks
 under the story they belong to. You follow the work on the board without moving a
 card.
 
-You need Claude Code 2.1.275 or later, Node.js 20 or later, and a project in
-[Hakagile](https://hakagile.app).
+## What is Hakagile?
+
+Hakagile is a web application for pragmatic agile work. It brings together a
+project's board, its work items, meetings, impediments, decisions and flow metrics.
+It suits people who follow their own projects, and consultants who keep their own
+view of the work next to their client's tool.
+
+- **[hakagile.com](https://hakagile.com)** presents the product, in English and French.
+- **[hakagile.app](https://hakagile.app)** is the application. It runs in the browser.
+  Access is granted on request: [request access](https://hakagile.app/request-access).
+
+## What you need
+
+- Claude Code 2.1.275 or later
+- Node.js 20 or later
+- A Hakagile account and a project
 
 ## Install, once per machine
 
@@ -14,9 +28,6 @@ claude plugin install hakagile --marketplace eloudsa/hakagile-claude
 ```
 
 Expected output: `Successfully installed plugin: hakagile@hakagile`.
-
-This repository is private for now: the machine needs access to it on GitHub, for
-example with `gh auth login` then `gh auth setup-git`.
 
 ## Link a repository
 
@@ -46,6 +57,72 @@ the plugin sends nothing and gives Claude no tool.
 
 If you had set up the repository by hand from the Hakagile sources, linking it
 removes that setup, so that no event is sent twice.
+
+## What to say to Claude
+
+You speak to Claude in your own words and in your own language: no wording is
+required. These are examples.
+
+| To | In English | In French |
+|---|---|---|
+| Start a story | "Work on HAKA-92" | « Travaille sur HAKA-92 » |
+| Know what comes next | "What's the next story?" | « Quelle est la prochaine story ? » |
+| See what remains | "What is left in the backlog?" | « Que reste-t-il dans le backlog ? » |
+| Add a story | "Create a story to export the invoices" | « Crée une story pour exporter les factures » |
+| Set the priority | "Do 92 before 95" | « Fais la 92 avant la 95 » |
+| Report a blockage | "92 is blocked, we need the API access" | « La 92 est bloquée, il manque l'accès à l'API » |
+| Remove a blockage | "92 can go on" | « La 92 peut reprendre » |
+| Validate a story | "I validate 92" | « Je valide la 92 » |
+| Ask for changes | "I don't validate 92: the total is wrong" | « Je ne valide pas la 92 : le total est faux » |
+
+Give the full key, `HAKA-92`, or its number alone, `92`. The number means the story
+of the project that this repository is linked to.
+
+You can also ask for work without naming a story: "Add a dark theme". Claude looks
+for the story that covers it, or creates it, and tells you its key.
+
+Only these commands have a fixed form: `/hakagile:link`, `/hakagile:status` and
+`/hakagile:unlink`.
+
+## How your columns are understood
+
+A new project starts with five columns. This is what a story that Claude works on
+does in each of them:
+
+| Column | What it means | What brings the story there |
+|---|---|---|
+| **To do** | The backlog, in your order of priority | You or Claude add the story |
+| **Analysis** | Claude studies the story | Claude takes it on |
+| **In progress** | The work is under way | Its first task starts |
+| **To review** | You have to validate it | All its tasks are done |
+| **Done** | It is finished | You validate it |
+
+You can change these columns. Hakagile then recognises three of them:
+
+- **The first one** is where stories wait, "To do" by default.
+- **The last one** is Done. A story goes there only once you have validated it.
+- **"In progress"** is the default column, even if you rename it. If you deleted it,
+  a column named "In progress" or "En cours" takes its place, or else the one that
+  follows the first.
+
+The place of the other columns gives them their meaning:
+
+| Your board | Claude takes the story on | Its first task starts | All its tasks are done |
+|---|---|---|---|
+| To do, Analysis, In progress, To review, Done | Analysis | In progress | To review |
+| To do, In progress, Done | To do | In progress | In progress |
+| To do, In progress, **Test**, Done | To do | In progress | **Test** |
+
+- A column between the first one and "In progress" receives the stories that Claude
+  is studying. If there are several, it is the one that follows the first.
+- The column just before Done receives the stories that you have to validate.
+
+You can add, move or rename a column at any time. The board is read again at each
+event, so there is nothing to link again. Put "Analysis" before "In progress": after
+it, the column would receive finished stories.
+
+If you drag a story further yourself, Claude's tasks do not bring it back, with one
+exception: a story in Done leaves it when it has an unfinished task.
 
 ## Check, update, remove
 
@@ -173,5 +250,16 @@ To link a repository to the development environment, run the app on
 To release, change `version` in `.claude-plugin/plugin.json` and push to `main`:
 installed copies only update when the version changes.
 
-The server side is in the Hakagile repository: `functions/src/claude/` and
-`lib/features/claude/`.
+The server side belongs to Hakagile and is not in this repository.
+
+## Support and licence
+
+Report a problem in the [issues](https://github.com/eloudsa/hakagile-claude/issues).
+They are public: leave out your code, your stories and your tokens.
+
+This plugin is under the [MIT licence](LICENSE). The licence covers the plugin, not
+the Hakagile application. How Hakagile handles your data is described in its
+[privacy policy](https://hakagile.com/privacy).
+
+This is an independent project. It is not made or endorsed by Anthropic; Claude and
+Claude Code are its trademarks.

@@ -16,6 +16,11 @@ test('hooks and MCP server run scripts that exist', () => {
   }
 });
 
+test('the README gives examples and describes the columns', () => {
+  const text = readFileSync(at('README.md'), 'utf8');
+  for (const part of ['hakagile.com', 'hakagile.app', 'its number alone', 'How your columns are understood']) assert.ok(text.includes(part), part);
+});
+
 test('the skills name scripts that exist, and only the backlog one starts by itself', () => {
   for (const skill of readdirSync(at('skills'))) {
     const text = readFileSync(at(`skills/${skill}/SKILL.md`), 'utf8');

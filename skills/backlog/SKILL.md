@@ -14,7 +14,9 @@ owner to move, rank or edit a card for you.
 ## Start from a story
 
 1. Find the story of the request:
-   - The user gives a key: `get_story`.
+   - The user gives a key: `get_story`. They may give the number alone, such as "92"
+     or "story 92": put the project's key before it (`HAKA-92`). `list_backlog` gives
+     that key. The tools refuse a number alone.
    - The user asks what to do next: `next_story`. Say which story it is, then
      start it. If it returns none, list the proposed stories and ask the user
      which ones they agree to, and in which order.

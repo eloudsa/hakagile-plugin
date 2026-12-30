@@ -1,6 +1,7 @@
 {
   "name": "hakagile-claude",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Hakagile plugin for Claude Code.",
   "engines": {
