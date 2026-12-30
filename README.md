@@ -28,7 +28,7 @@ everything by hand on the board of a linked project.
 ## Install, once per machine
 
 ```bash
-claude plugin install hakagile --marketplace eloudsa/hakagile-claude
+claude plugin install hakagile --marketplace eloudsa/hakagile-plugin
 ```
 
 Expected output: `Successfully installed plugin: hakagile@hakagile`.
@@ -258,7 +258,7 @@ The server side belongs to Hakagile and is not in this repository.
 
 ## Support and licence
 
-Report a problem in the [issues](https://github.com/eloudsa/hakagile-claude/issues).
+Report a problem in the [issues](https://github.com/eloudsa/hakagile-plugin/issues).
 They are public: leave out your code, your stories and your tokens.
 
 This plugin is under the [MIT licence](LICENSE). The licence covers the plugin, not
