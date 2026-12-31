@@ -211,3 +211,29 @@ test('a wait and its end are reported from one hook to the next', async (t) => {
   assert.equal(JSON.stringify(sent(s.requests)).includes('secret'), false);
   assert.deepEqual(await s.run('hooks/waiting.mjs', 'not json'), { code: 0, out: '' });
 });
+
+test('the usage of a turn is measured from the start of the session', async (t) => {
+  const s = await setup(t);
+  const transcript_path = join(s.base, 'journal.jsonl');
+  const entry = (type, message) => `${JSON.stringify({ type, timestamp: new Date().toISOString(), message })}\n`;
+  const answer = (id, output_tokens) => entry('assistant', { id, content: [{ type: 'text', text: 'secret' }], usage: { output_tokens } });
+  const usage = (hook_event_name, fields) => s.run('hooks/usage.mjs', JSON.stringify({
+    hook_event_name, session_id: 'a', cwd: s.repo, transcript_path, ...fields,
+  }));
+  writeFileSync(transcript_path, answer('before', 1000));
+  assert.deepEqual(await usage('Stop'), { code: 0, out: '' });
+  assert.throws(() => readdirSync(join(s.base, 'state')));
+  s.link();
+  assert.deepEqual(await usage('SessionStart', { source: 'startup' }), { code: 0, out: '' });
+  writeFileSync(transcript_path, answer('before', 1000).replace(/"timestamp":"\d+/, '"timestamp":"2020') + entry('user', { content: 'secret' }) + answer('m', 12));
+  assert.deepEqual(await usage('PermissionRequest', { tool_name: 'Bash' }), { code: 0, out: '' });
+  assert.deepEqual(await usage('Stop'), { code: 0, out: '' });
+  assert.deepEqual(await usage('SessionEnd'), { code: 0, out: '' });
+  await until(() => sent(s.requests).length === 1 && s.queued().length === 0);
+  const [event] = sent(s.requests);
+  assert.equal(event.type, 'session.usage');
+  assert.equal(event.stories[0].tokens, 12);
+  assert.equal(JSON.stringify(event).includes('secret'), false);
+  assert.deepEqual(await usage('Stop', { transcript_path: join(s.base, 'missing.jsonl') }), { code: 0, out: '' });
+  assert.deepEqual(await s.run('hooks/usage.mjs', 'not json'), { code: 0, out: '' });
+});

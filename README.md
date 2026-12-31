@@ -215,11 +215,33 @@ The header counts the stories that need you. This count narrows the board to the
 which the HQL query `waiting = me` does too; `permission`, `answer`, `blocked` and
 `validation` tell them apart.
 
+## What Claude took
+
+The dashboard of a linked project shows, over the last 7 days, the tokens that Claude
+wrote and how long it worked, by day and by story.
+
+- **When the figures arrive:** at the end of each answer. They start with the first
+  session opened after the installation of version 1.3.0.
+- **What counts as tokens:** those of Claude's answers, subagents included. What Claude
+  reads again at each step is left out. This is not an amount of money.
+- **What counts as work:** the time between your message and the end of the answer,
+  without your answers to Claude's questions and permission requests. A command that you
+  had to approve counts for nothing, since Claude Code does not tell when you did. A step
+  counts for 30 minutes at most.
+- **Which story it goes to:** the one whose task is in progress, or that Claude has just
+  started, with the study that led to it. Once all its tasks are done, your next message
+  starts work without a story.
+
+Claude Code gives these figures to no hook. The plugin reads them in the journal of the
+session, on your machine. The format of this journal is not documented: if it changes,
+the figures stop until an update of the plugin, and everything else goes on.
+
 ## What is sent
 
 By the hooks: event type, session id (or shared task list id), task id, task title, story key,
 status and time; and, for a wait, its kind, its time and the name of the tool to
-approve. Nothing else: `lib/filter.mjs` and `lib/waiting.mjs` build each event from
+approve; and, for each day and story of a session, the number of tokens and seconds.
+Nothing else: `lib/filter.mjs`, `lib/waiting.mjs` and `lib/usage.mjs` build each event from
 that list, and a test fails if any other field gets through. The question, the
 command to approve and Claude's answers stay on your machine.
 

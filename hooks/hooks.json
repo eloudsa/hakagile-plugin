@@ -1,5 +1,5 @@
 {
-  "description": "Report Claude's tasks and waits to the linked Hakagile project",
+  "description": "Report Claude's tasks, waits and usage to the linked Hakagile project",
   "hooks": {
     "PreToolUse": [
       {
@@ -40,6 +40,14 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/report.mjs\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\""
+          }
+        ]
       }
     ],
     "Stop": [
@@ -58,6 +66,15 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/waiting.mjs\""
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\"",
+            "async": true
+          }
+        ]
       }
     ],
     "PermissionRequest": [
@@ -66,6 +83,14 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/waiting.mjs\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\""
           }
         ]
       }
@@ -87,6 +112,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/waiting.mjs\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\"",
+            "async": true
           }
         ]
       }
@@ -128,6 +162,14 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/waiting.mjs\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\""
           }
         ]
       }
