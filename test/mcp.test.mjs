@@ -52,7 +52,11 @@ async function setup(t, respond = () => ({}), { linked = true } = {}) {
     const { result } = await request('tools/call', { name, arguments: args });
     return { failed: result.isError === true, text: result.content[0].text };
   };
-  return { child, request, requests, tool, write, next: async () => JSON.parse((await lines.next()).value) };
+  const links = (all) => writeFileSync(join(base, 'config', 'links.json'), JSON.stringify({ links: all }));
+  const link = () => links({ [realPath(repo)]: { url, token: 'hkg_secret' } });
+  const unlink = () => links({});
+  const corrupt = () => writeFileSync(join(base, 'config', 'links.json'), '{');
+  return { child, corrupt, link, request, requests, tool, unlink, write, next: async () => JSON.parse((await lines.next()).value) };
 }
 
 test('it introduces itself, whether or not the client names a version it knows', async (t) => {
@@ -185,4 +189,40 @@ test('a repository that is not linked is offered nothing', async (t) => {
   const s = await setup(t, undefined, { linked: false });
   assert.deepEqual((await s.request('tools/list')).result.tools, []);
   assert.equal((await s.request('initialize', { protocolVersion: '2025-06-18' })).result.instructions, undefined);
+});
+
+test('a repository linked or unlinked during the session gets or loses the tools at once', { timeout: 10_000 }, async (t) => {
+  const s = await setup(t, undefined, { linked: false });
+  const { result } = await s.request('initialize', { protocolVersion: '2025-06-18' });
+  assert.equal(result.capabilities.tools.listChanged, true);
+  s.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }));
+  const changed = { jsonrpc: '2.0', method: 'notifications/tools/list_changed' };
+
+  s.link();
+  assert.deepEqual(await s.next(), changed);
+  assert.equal((await s.request('tools/list')).result.tools.length, 10);
+
+  s.unlink();
+  assert.deepEqual(await s.next(), changed);
+  assert.deepEqual((await s.request('tools/list')).result.tools, []);
+});
+
+test('links that cannot be read do not end the server', { timeout: 10_000 }, async (t) => {
+  const s = await setup(t, undefined, { linked: false });
+  s.corrupt();
+  s.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }));
+  assert.deepEqual((await s.request('ping')).result, {});
+  s.link();
+  assert.equal((await s.next()).method, 'notifications/tools/list_changed');
+});
+
+test('a link written again is not announced', { timeout: 10_000 }, async (t) => {
+  const s = await setup(t);
+  await s.request('initialize', { protocolVersion: '2025-06-18' });
+  s.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }));
+  await s.request('ping'); // the notification has been handled
+  s.link();
+  await new Promise((r) => setTimeout(r, 1500));
+  // The next message is the answer, not an announcement.
+  assert.deepEqual((await s.request('ping')).result, {});
 });

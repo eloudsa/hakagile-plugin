@@ -49,8 +49,7 @@ Expected output: `Successfully installed plugin: hakagile@hakagile`.
 
    Expected result: the page says that the repository is linked, and Claude prints
    `Linked … to <project name> (<KEY>)`.
-3. Open a new Claude Code session in the repository, then work as usual. You can
-   also name a story, for example "work on HAKA-12", or ask for the next one.
+3. Work as usual, in the same session or in a new one. You can also name a story, for example "work on HAKA-12", or ask for the next one.
 
    Expected result: the story's card shows Claude's current task and how many are
    done, and the project header shows "1 agent, last event just now".

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { realPath } from '../lib/config.mjs';
 import { challengeOf, codeOf } from '../lib/connect.mjs';
+import { SESSION_RULE } from '../lib/hook.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/hakagile.mjs', import.meta.url));
 const TOKEN = 'hkg_secret';
@@ -113,6 +114,7 @@ test('once authorized, the token is stored outside the repository and never show
   const { code, out } = await waiting;
   assert.equal(code, 0, out);
   assert.match(out, /Linked .*my repo to Test \(TEST\)/);
+  assert.ok(out.includes(SESSION_RULE), 'Claude gets the rule in the session that links');
   assert.equal(out.includes(TOKEN), false);
   assert.equal(s.links()[s.repo].token, `${TOKEN}1`);
   assert.equal(statSync(join(s.base, 'config', 'links.json')).mode & 0o777, 0o600);

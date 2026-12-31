@@ -11,6 +11,7 @@ import { readLinks, realPath, findLink } from '../lib/config.mjs';
 import {
   VALIDITY_MS, claim, createRequest, dropRequest, environment, readRequest, removeLink, revoke, saveLink,
 } from '../lib/connect.mjs';
+import { SESSION_RULE } from '../lib/hook.mjs';
 import { pending, post } from '../lib/queue.mjs';
 import { configure, hasTaskTools, removeManualSetup, removeVariable } from '../lib/settings.mjs';
 
@@ -79,7 +80,8 @@ async function wait(root) {
     say(`To do by hand: ${err.message}. Fix it, then run /hakagile:link again.`);
   }
   for (const command of removeManualSetup(root)) say(`To do by hand, in this repository: ${command}`);
-  say('Open a new Claude Code session in this repository to start.');
+  // What a session that starts linked is told: this one was already open.
+  say(`\nFrom now on, in this session too:\n${SESSION_RULE}`);
 }
 
 async function status(root) {

@@ -28,8 +28,10 @@ Link this repository to a Hakagile project. Run exactly these commands, in order
    authorize. Add the address of the page, in case it did not open. Do not poll the
    command: you are told when it ends.
 4. When it ends, read its output and tell the user what it says: the project,
-   anything left to do by hand, and that they must open a new session for the link to
-   take effect.
+   anything left to do by hand, and that the link works from now on, in this session
+   too. Follow the working rules it prints from there on. If work is already under way
+   in this session, give it its stories now, as those rules say. If the Hakagile tools
+   do not appear, tell the user to leave this session and resume it.
 
 If a command fails, give its message to the user and stop. Do not read or change
 Hakagile's configuration files yourself: they hold the project's token.
