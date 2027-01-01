@@ -5,10 +5,11 @@
 // Always exits 0. The message waits for the answer, a few seconds at most; changes that
 // could not be read come with the next message.
 
-import { describeChanges, fetchChanges, nextCursor, readCursor, writeCursor } from '../lib/changes.mjs';
+import { describeChanges, fetchChanges, nextCursor, readCursor, validatedIn, writeCursor } from '../lib/changes.mjs';
 import { linkFor, readPayload } from '../lib/hook.mjs';
 import { log } from '../lib/queue.mjs';
 import { originOf } from '../lib/session.mjs';
+import { settle, stopWatch } from '../lib/watch.mjs';
 
 const now = Date.now();
 try {
@@ -16,6 +17,8 @@ try {
   const link = linkFor(payload);
   const session = originOf(payload, now);
   if (link && session) {
+    // The changes are told here from now on.
+    stopWatch(link, session);
     const cursor = readCursor(link, session);
     if (!cursor) {
       writeCursor(link, session, { since: now, seen: [] });
@@ -29,6 +32,7 @@ try {
         }));
       }
       writeCursor(link, session, next.cursor);
+      settle(link, session, validatedIn(next.fresh));
     }
   }
 } catch (err) {

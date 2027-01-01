@@ -30,6 +30,15 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "mcp__plugin_hakagile_hakagile__finish_story",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/watch.mjs\""
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -73,6 +82,18 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/usage.mjs\"",
             "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/watch.mjs\"",
+            "asyncRewake": true,
+            "rewakeMessage": "From the Hakagile board:",
+            "rewakeSummary": "You answered on the Hakagile board",
+            "timeout": 1900
           }
         ]
       }

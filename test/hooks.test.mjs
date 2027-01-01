@@ -26,8 +26,9 @@ async function setup(t, respond = () => ({}), board = () => ({})) {
     const { events, ...action } = JSON.parse(body);
     if (!events) {
       calls.push({ path: req.url, token: req.headers.authorization, ...action });
-      const { delay = 0, ...json } = board(calls.length);
+      const { delay = 0, status = 200, ...json } = board(calls.length);
       await new Promise((r) => setTimeout(r, delay));
+      res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(json));
       return;
     }
@@ -284,6 +285,90 @@ test('a slow board does not hold the message, and its changes come with the next
   assert.deepEqual(await prompt(), { code: 0, out: '' });
   assert.ok(Date.now() - start < 1500);
   assert.match((await prompt()).out, /TEST-1/);
+});
+
+const toValidate = 'It is ready. TEST-1 is waiting for your validation.';
+const validated = { id: 'v', key: 'TEST-1', title: 'Story', column: 'Done', type: 'completed', text: '' };
+const fast = { HAKAGILE_WATCH_INTERVAL_MS: '50' };
+/** The watch and the message hook of one session. */
+const watching = (s, extra = fast) => ({
+  prompt: () => s.run('hooks/changes.mjs', JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: 'a', cwd: s.repo, prompt: 'secret' })),
+  watch: (fields) => s.run('hooks/watch.mjs', JSON.stringify({
+    hook_event_name: 'Stop', session_id: 'a', cwd: s.repo, last_assistant_message: toValidate, ...fields,
+  }), extra),
+});
+
+test('a validation on the board wakes Claude up, and is told once', async (t) => {
+  let changes = [];
+  const s = await setup(t, undefined, () => ({ at: Date.now(), changes, more: false }));
+  s.link();
+  const { prompt, watch } = watching(s);
+  await prompt();
+  const watched = watch();
+  await until(() => s.calls.length >= 2);
+  // Told with the next message, and not worth a turn.
+  changes = [{ ...validated, id: 'o', key: 'TEST-2', title: 'Other' }];
+  const before = s.calls.length;
+  await until(() => s.calls.length >= before + 2);
+  changes = [...changes, validated];
+  const { code, out } = await watched;
+  assert.equal(code, 2);
+  assert.match(out, /TEST-2 "Other": validated[\s\S]*TEST-1 "Story": validated/);
+  assert.match(out, /wrote no message/);
+  assert.deepEqual(Object.keys(s.calls[0]).sort(), ['action', 'path', 'since', 'token']);
+  assert.equal(JSON.stringify(s.calls).includes('waiting for your'), false);
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  // Nothing is awaited any more.
+  assert.deepEqual(await watch({ last_assistant_message: 'Noted.' }), { code: 0, out: '' });
+});
+
+test('nothing is asked to Hakagile while no story awaits validation', async (t) => {
+  const s = await setup(t, undefined, () => ({ at: Date.now(), changes: [validated], more: false }));
+  const { prompt, watch } = watching(s);
+  assert.deepEqual(await watch(), { code: 0, out: '' });
+  s.link();
+  await prompt();
+  assert.deepEqual(await watch({ last_assistant_message: 'Done. Shall I go on?' }), { code: 0, out: '' });
+  // Claude has just finished the story, at the owner's word.
+  const watched = watch();
+  await watched;
+  await watch({ last_assistant_message: toValidate, hook_event_name: 'PostToolUse', tool_input: { key: 'test-1' } });
+  const calls = s.calls.length;
+  assert.deepEqual(await watch({ last_assistant_message: 'Finished.' }), { code: 0, out: '' });
+  assert.equal(s.calls.length, calls);
+  assert.deepEqual(await s.run('hooks/watch.mjs', 'not json'), { code: 0, out: '' });
+});
+
+test("the owner's message ends the watch, and tells the change itself", async (t) => {
+  let changes = [];
+  const s = await setup(t, undefined, () => ({ at: Date.now(), changes, more: false }));
+  s.link();
+  const { prompt, watch } = watching(s, { HAKAGILE_WATCH_INTERVAL_MS: '400' });
+  await prompt();
+  const watched = watch();
+  await until(() => s.calls.length === 1);
+  changes = [validated];
+  assert.match((await prompt()).out, /TEST-1 .*: validated/);
+  assert.deepEqual(await watched, { code: 0, out: '' });
+  const calls = s.calls.length;
+  assert.deepEqual(await watch({ last_assistant_message: 'Noted.' }), { code: 0, out: '' });
+  assert.equal(s.calls.length, calls);
+});
+
+test('a watch goes on when Hakagile is down, ends when it refuses, and after its time', async (t) => {
+  let respond = (n) => (n < 3 ? { error: 'down' } : { at: Date.now(), changes: [validated], more: false });
+  const s = await setup(t, undefined, (n) => respond(n));
+  s.link();
+  const { prompt, watch } = watching(s);
+  await prompt();
+  assert.equal((await watch()).code, 2);
+  respond = () => ({ status: 429 });
+  const calls = s.calls.length;
+  assert.deepEqual(await watch(), { code: 0, out: '' });
+  assert.equal(s.calls.length, calls + 1);
+  respond = () => ({ at: Date.now(), changes: [], more: false });
+  const short = watching(s, { ...fast, HAKAGILE_WATCH_MS: '300' });
+  assert.deepEqual(await short.watch(), { code: 0, out: '' });
 });
 
 test('the usage of a turn is measured from the start of the session', async (t) => {

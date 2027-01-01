@@ -230,11 +230,27 @@ With each of your messages, Claude learns what you did on the board since the pr
 one: a story validated, moved, reopened, blocked, commented or created. Nothing is added
 to the conversation when nothing changed, and what Claude did itself is left out.
 
-- **When:** with your next message. A change on the board does not wake up a session.
+- **When:** with your next message, or at once for a story that awaits your validation: see
+  below.
 - **What is not told:** a card deleted or ranked, and a description edited, which the
   activity of the board does not record. Claude sees them when it reads the story.
 - **If Hakagile is slow:** your message leaves after 4 seconds at most, and the changes
   come with the next one.
+
+### Validate without writing
+
+When Claude ends its turn by asking you to validate a story, the plugin asks Hakagile every
+30 seconds whether you answered on the board. Claude wakes up when you validate the story,
+reopen it, move it or comment on it, takes note, and corrects the story if you ask for it.
+It does not start another story on its own.
+
+- **For how long:** 30 minutes after Claude last asked. Your next message and the end of the
+  session stop it too. Later changes come with your next message.
+- **What it costs:** no token while nothing changes, since Claude is not involved. Waking up
+  takes one turn. Each check counts as one of the project's 2,000 calls a day: 60 at most
+  each time Claude asks.
+- **What does not wake Claude up:** a change to another story. Claude learns of it with your
+  next message.
 
 ## What Claude took
 
@@ -266,7 +282,8 @@ Nothing else: `lib/filter.mjs`, `lib/waiting.mjs` and `lib/usage.mjs` build each
 that list, and a test fails if any other field gets through. The question, the
 command to approve and Claude's answers stay on your machine.
 
-With each of your messages, by a hook: the time of the previous check, never the message.
+With each of your messages, and every 30 seconds while a story awaits your validation, by a
+hook: the time of the previous check, never the message.
 
 By the tools: the keys of the stories, your agreement when a tool needs it, and
 the type, title, description, acceptance criteria and reason of a blockage that
