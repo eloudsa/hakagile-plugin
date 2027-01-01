@@ -211,6 +211,11 @@ mode approves by itself is never reported as a wait.
 The line shows on the story whose task the session last started. A session without
 one, or whose story is finished, shows in the project header instead.
 
+When Claude Code goes on with a conversation under a new session id, such as when you move
+it to the background, the wait and the tasks of the first session follow. The plugin reads
+the link between the two at the end of the session journals, on your machine, whose format
+is not documented: if it changes, a wait left by the first session may stay on the board.
+
 The header counts the stories that need you. This count narrows the board to them,
 which the HQL query `waiting = me` does too; `permission`, `answer`, `blocked` and
 `validation` tell them apart.

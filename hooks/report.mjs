@@ -8,6 +8,7 @@
 import { toEvent } from '../lib/filter.mjs';
 import { SESSION_RULE, linkFor, readPayload, sendPending } from '../lib/hook.mjs';
 import { enqueue, log } from '../lib/queue.mjs';
+import { originOf } from '../lib/session.mjs';
 
 try {
   const payload = await readPayload();
@@ -21,9 +22,10 @@ try {
         },
       }));
     }
-    const event = toEvent(payload, {
+    const now = Date.now();
+    const event = toEvent({ ...payload, session_id: originOf(payload, now) }, {
       taskListId: process.env.CLAUDE_CODE_TASK_LIST_ID,
-      now: Date.now(),
+      now,
     });
     if (event) enqueue(link, event);
     sendPending(link);

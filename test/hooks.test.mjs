@@ -212,6 +212,27 @@ test('a wait and its end are reported from one hook to the next', async (t) => {
   assert.deepEqual(await s.run('hooks/waiting.mjs', 'not json'), { code: 0, out: '' });
 });
 
+test('a session continued under another id ends the wait and updates the tasks of the first', async (t) => {
+  const s = await setup(t);
+  s.link();
+  const journal = (id) => join(s.base, `${id}.jsonl`);
+  const run = (path, session_id, hook_event_name, fields) => s.run(path, JSON.stringify({
+    hook_event_name, session_id, cwd: s.repo, transcript_path: journal(session_id), ...fields,
+  }));
+  const update = {
+    tool_name: 'TaskUpdate', tool_input: { taskId: '5', status: 'completed' },
+    tool_response: { success: true, taskId: '5', statusChange: { from: 'in_progress', to: 'completed' } },
+  };
+  await run('hooks/waiting.mjs', 'old', 'PermissionRequest', { tool_name: 'Bash', tool_input: { command: 'secret' } });
+  writeFileSync(journal('old'), `${JSON.stringify({ type: 'continued-in', sessionId: 'old', continuedInSessionId: 'new' })}\n`);
+  assert.deepEqual(await run('hooks/waiting.mjs', 'new', 'PostToolUse', { ...update, duration_ms: 1 }), { code: 0, out: '' });
+  assert.deepEqual(await run('hooks/report.mjs', 'new', 'PostToolUse', update), { code: 0, out: '' });
+  await until(() => sent(s.requests).length === 3);
+  assert.deepEqual(sent(s.requests).map((e) => [e.sessionId, e.waiting ?? e.status]), [
+    ['old', 'permission'], ['old', 'none'], ['old', 'completed'],
+  ]);
+});
+
 test('the usage of a turn is measured from the start of the session', async (t) => {
   const s = await setup(t);
   const transcript_path = join(s.base, 'journal.jsonl');
