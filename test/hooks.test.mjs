@@ -14,15 +14,23 @@ const fixtures = JSON.parse(readFileSync(new URL('./fixtures/payloads.json', imp
 const script = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 /** A linked repository with its own config, state and Hakagile server. */
-async function setup(t, respond = () => ({})) {
+async function setup(t, respond = () => ({}), board = () => ({})) {
   const base = mkdtempSync(join(tmpdir(), 'hakagile-'));
   const repo = join(base, 'repo');
   mkdirSync(join(repo, 'sub'), { recursive: true });
   const requests = [];
+  const calls = [];
   const server = createServer(async (req, res) => {
     let body = '';
     for await (const chunk of req) body += chunk;
-    const { events } = JSON.parse(body);
+    const { events, ...action } = JSON.parse(body);
+    if (!events) {
+      calls.push({ path: req.url, token: req.headers.authorization, ...action });
+      const { delay = 0, ...json } = board(calls.length);
+      await new Promise((r) => setTimeout(r, delay));
+      res.end(JSON.stringify(json));
+      return;
+    }
     requests.push({ token: req.headers.authorization, events });
     const { status = 200, outcomes = events.map(() => 'applied'), delay = 0 } = respond(requests.length, events);
     await new Promise((r) => setTimeout(r, delay));
@@ -57,7 +65,7 @@ async function setup(t, respond = () => ({})) {
       return [];
     }
   };
-  return { base, repo, run, hook, link, queued, requests };
+  return { base, repo, run, hook, link, queued, requests, calls };
 }
 
 async function until(check) {
@@ -231,6 +239,49 @@ test('a session continued under another id ends the wait and updates the tasks o
   assert.deepEqual(sent(s.requests).map((e) => [e.sessionId, e.waiting ?? e.status]), [
     ['old', 'permission'], ['old', 'none'], ['old', 'completed'],
   ]);
+});
+
+test('what the owner changed on the board comes with their next message, once', async (t) => {
+  const change = { id: 'e1', key: 'TEST-1', title: 'Story', column: 'Done', type: 'completed', text: '' };
+  let answer = { at: Date.now(), changes: [change], more: false };
+  const s = await setup(t, undefined, () => answer);
+  const prompt = (session_id = 'a') => s.run('hooks/changes.mjs', JSON.stringify({
+    hook_event_name: 'UserPromptSubmit', session_id, cwd: s.repo, prompt: 'secret',
+  }));
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  s.link();
+  // The first message of a session has nothing before it.
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  assert.equal(s.calls.length, 0);
+
+  const { code, out } = await prompt();
+  assert.equal(code, 0);
+  const { hookEventName, additionalContext } = JSON.parse(out).hookSpecificOutput;
+  assert.equal(hookEventName, 'UserPromptSubmit');
+  assert.match(additionalContext, /TEST-1 "Story": validated/);
+  assert.deepEqual(Object.keys(s.calls[0]).sort(), ['action', 'path', 'since', 'token']);
+  assert.equal(s.calls[0].path, '/claudeBacklog');
+  assert.equal(s.calls[0].action, 'changes');
+  assert.equal(s.calls[0].token, 'Bearer hkg_secret');
+
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  answer = { error: 'unavailable' };
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  assert.deepEqual(await s.run('hooks/changes.mjs', 'not json'), { code: 0, out: '' });
+});
+
+test('a slow board does not hold the message, and its changes come with the next one', async (t) => {
+  const change = { id: 'e1', key: 'TEST-1', title: 'Story', column: 'Done', type: 'completed', text: '' };
+  const s = await setup(t, undefined, (n) => ({ at: Date.now(), changes: [change], more: false, delay: n === 1 ? 2000 : 0 }));
+  s.link();
+  const prompt = () => s.run('hooks/changes.mjs', JSON.stringify({
+    hook_event_name: 'UserPromptSubmit', session_id: 'a', cwd: s.repo,
+  }), { HAKAGILE_CHANGES_TIMEOUT_MS: '300' });
+  await prompt();
+  const start = Date.now();
+  assert.deepEqual(await prompt(), { code: 0, out: '' });
+  assert.ok(Date.now() - start < 1500);
+  assert.match((await prompt()).out, /TEST-1/);
 });
 
 test('the usage of a turn is measured from the start of the session', async (t) => {

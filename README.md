@@ -220,6 +220,18 @@ The header counts the stories that need you. This count narrows the board to the
 which the HQL query `waiting = me` does too; `permission`, `answer`, `blocked` and
 `validation` tell them apart.
 
+## What you change on the board
+
+With each of your messages, Claude learns what you did on the board since the previous
+one: a story validated, moved, reopened, blocked, commented or created. Nothing is added
+to the conversation when nothing changed, and what Claude did itself is left out.
+
+- **When:** with your next message. A change on the board does not wake up a session.
+- **What is not told:** a card deleted or ranked, and a description edited, which the
+  activity of the board does not record. Claude sees them when it reads the story.
+- **If Hakagile is slow:** your message leaves after 4 seconds at most, and the changes
+  come with the next one.
+
 ## What Claude took
 
 The dashboard of a linked project shows, over the last 7 days, the tokens that Claude
@@ -249,6 +261,8 @@ approve; and, for each day and story of a session, the number of tokens and seco
 Nothing else: `lib/filter.mjs`, `lib/waiting.mjs` and `lib/usage.mjs` build each event from
 that list, and a test fails if any other field gets through. The question, the
 command to approve and Claude's answers stay on your machine.
+
+With each of your messages, by a hook: the time of the previous check, never the message.
 
 By the tools: the keys of the stories, your agreement when a tool needs it, and
 the type, title, description, acceptance criteria and reason of a blockage that

@@ -91,6 +91,9 @@ Look in `list_backlog` before creating a story, to avoid a duplicate.
    stays out of Done until the user decides.
 3. End your message by asking the user to validate the story: give its key and what to
    try, step by step, with the expected result. Say what you could not check yourself.
+   For any other story, read it again with `get_story` before you say that it waits for
+   them: they may have validated it on the board. What they change there also comes with
+   their next message.
 4. Once they do, call `finish_story` with `owner_confirmed`. Your own checks are
    not a validation, and neither is a request to start or to deploy the story.
 

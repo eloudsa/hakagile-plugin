@@ -1,5 +1,5 @@
 {
-  "description": "Report Claude's tasks, waits and usage to the linked Hakagile project",
+  "description": "Report Claude's tasks, waits and usage to the linked Hakagile project, and tell Claude what its owner changed there",
   "hooks": {
     "PreToolUse": [
       {
@@ -152,6 +152,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/waiting.mjs\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/changes.mjs\"",
+            "timeout": 10
           }
         ]
       }
