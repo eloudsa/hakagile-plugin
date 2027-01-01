@@ -211,7 +211,9 @@ test('a wait and its end are reported from one hook to the next', async (t) => {
   assert.deepEqual(s.queued(), []);
   s.link();
   const tool = { tool_name: 'Bash', tool_input: { command: 'secret' } };
-  for (const [name, fields] of [['PermissionRequest', tool], ['PostToolUse', tool], ['PostToolUse', tool], ['Stop'], ['UserPromptSubmit']]) {
+  for (const [name, fields] of [['PermissionRequest', tool], ['PostToolUse', tool], ['PostToolUse', tool],
+    ['Stop', { last_assistant_message: 'The secret is out.' }], ['Stop', { last_assistant_message: 'Shall I keep the secret?' }],
+    ['UserPromptSubmit']]) {
     assert.deepEqual(await waiting(name, fields), { code: 0, out: '' });
   }
   await until(() => sent(s.requests).length === 4);

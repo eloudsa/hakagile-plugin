@@ -196,13 +196,17 @@ conversation. Each change is signed "Claude Code for" and your name in the story
 | State | When | On the board |
 |---|---|---|
 | Permission | Claude Code asks to run a tool | An amber line on the story's card, with the tool's name |
-| Answer | Claude asks a question, submits a plan, has finished its turn or was interrupted | An amber line on the story's card |
+| Answer | Claude asks a question, asks you to validate a story, submits a plan or was interrupted | An amber line on the story's card |
 | Blocked | Claude called `block_story` | A red card, with the reason |
 | To validate | All the tasks of the story are done | "To validate" on the story's card, with a **Validate** button that moves it to Done |
 
 The first two end by themselves, once you have answered. They are not blockages:
-they leave the story, its activity and its blockage figures untouched. A turn that
-ends while work goes on in the background is not a wait.
+they leave the story, its activity and its blockage figures untouched.
+
+A session that has finished its work awaits nothing. At the end of a turn, the plugin reads
+Claude's last message on your machine, and reports a wait only if its last paragraph holds
+a question, or if it asks you to validate a story by its key, in English or in French. The
+message itself is never sent. A request worded in another way may not show on the board.
 
 Claude Code does not report the moment you approve a tool, only the end of that
 tool. The permission line therefore stays while an approved command runs. What auto

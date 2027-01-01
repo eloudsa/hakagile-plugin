@@ -40,24 +40,55 @@ test('a question and a plan to approve are awaited as an answer', () => {
   ]), ['answer', 'none', 'answer']);
 });
 
-test('the end of a turn is awaited as an answer, until the owner writes', () => {
+const stop = (last_assistant_message, fields = {}) =>
+  payload('Stop', { background_tasks: [], ...(last_assistant_message !== undefined && { last_assistant_message }), ...fields });
+const stateAfter = (message) => play([payload('PermissionRequest', bash), stop(message)])[1];
+
+test('a turn that ends with a question is awaited as an answer, until the owner writes', () => {
   assert.deepEqual(play([
-    payload('Stop', { background_tasks: [] }), payload('UserPromptSubmit', { prompt: 'secret' }), payload('UserPromptSubmit'),
+    stop('It is ready.\n\nShall I publish it?'), payload('UserPromptSubmit', { prompt: 'secret' }), payload('UserPromptSubmit'),
   ]), ['answer', 'none', null]);
 });
 
-test('a turn that ends while work goes on in the background is not awaited', () => {
-  const running = payload('Stop', { background_tasks: [{ id: 'b', type: 'shell', status: 'running', description: 'x' }] });
-  assert.deepEqual(play([running]), [null]);
-  // Unless Claude Code itself finds the session idle, as beside a server left running.
-  assert.deepEqual(play([running, payload('Notification', { notification_type: 'idle_prompt' })]), [null, 'answer']);
+test('a turn that ends without asking anything is not awaited, and ends the wait before it', () => {
+  assert.deepEqual(play([stop("v2.25.0 is online.\n\nJe n'attends rien de toi.")]), [null]);
+  assert.equal(stateAfter("v2.25.0 is online.\n\nJe n'attends rien de toi."), 'none');
 });
 
-test('the idle reminder does not restart a wait already reported', () => {
-  assert.deepEqual(play([
-    payload('Stop', { background_tasks: [] }), payload('Notification', { notification_type: 'idle_prompt' }),
-  ]), ['answer', null]);
-  assert.deepEqual(play([payload('Notification', { notification_type: 'permission_prompt' })]), [null]);
+test('a question counts in the last paragraph only, outside code and links', () => {
+  for (const message of [
+    'Veux-tu que je publie ?', '**Shall I?**', 'Shall I publish it? It takes a minute.\n', 'Lequel ?\n- A\n- B', '公開しますか？',
+  ]) assert.equal(stateAfter(message), 'answer', message);
+  for (const message of [
+    'Why did it fail? The index was missing.\n\nIt is fixed.', 'See [the page](https://x.test/a?b=1).', 'See https://x.test/a?b=1',
+    'The route is `/a?b`.', 'Run this:\n```\nls ?.txt\n```', '',
+  ]) assert.equal(stateAfter(message), 'none', message);
+});
+
+test('a story to validate is awaited, wherever the message names it', () => {
+  for (const message of [
+    '## À valider : HAKAG-177\n\n1. Reload.\n\nExpected: nothing.', '**HAKAG-157 attend ta validation**, la seule.\n\nBonne soirée !',
+    '**À valider**\n\n- **HAKA-12** : open it.\n- **HAKA-13** : open it too.\n\nDone.',
+    'Please validate HAKA-12:\n\n1. Open it.', 'HAKA-12 is waiting for your validation.\n\nDone.',
+  ]) assert.equal(stateAfter(message), 'answer', message);
+  for (const message of [
+    'HAKAG-157 est validée et dans Done.', 'HAKA-12 is validated.', "X7-5 est clôturée : plus aucune story n'attend ta validation.",
+    'HAKA-12 is done: no story is waiting for your validation.', 'The form is validated on the server.', 'La validation en deux étapes est prête.',
+  ]) assert.equal(stateAfter(message), 'none', message);
+});
+
+test('work left in the background does not hide a question', () => {
+  const background_tasks = [{ id: 'b', type: 'shell', status: 'running', description: 'x' }];
+  assert.deepEqual(play([stop('The tests are running.', { background_tasks })]), [null]);
+  assert.deepEqual(play([stop('The tests are running. Which port?', { background_tasks })]), ['answer']);
+});
+
+test('a turn whose last message is unknown is awaited', () => {
+  assert.deepEqual(play([stop(undefined)]), ['answer']);
+});
+
+test('the idle reminder changes nothing: it does not tell a question from finished work', () => {
+  assert.deepEqual(play([stop('Done.'), payload('Notification', { notification_type: 'idle_prompt' })]), [null, null]);
 });
 
 test('a refusal, an interruption or a failure leaves the session to the owner', () => {
@@ -89,7 +120,7 @@ test('a late report of a tool does not end a newer wait', () => {
 });
 
 test('a closed session awaits nothing', () => {
-  assert.deepEqual(play([payload('Stop', { background_tasks: [] }), payload('SessionEnd', { reason: 'other' })]), ['answer', 'none']);
+  assert.deepEqual(play([stop('Shall I?'), payload('SessionEnd', { reason: 'other' })]), ['answer', 'none']);
   assert.deepEqual(play([payload('SessionEnd', { reason: 'other' })]), [null]);
 });
 
@@ -97,7 +128,7 @@ test('only the state and the name of the tool leave the machine', () => {
   const { event } = nextWaiting(payload('PermissionRequest', bash), { marker: null, now: 42 });
   assert.deepEqual(event, { type: 'session.state', sessionId: 's', waiting: 'permission', tool: 'Bash', at: 42 });
   for (const [name, fields] of [
-    ['PermissionRequest', ask], ['Stop', { last_assistant_message: 'secret', background_tasks: [] }],
+    ['PermissionRequest', ask], ['Stop', { last_assistant_message: 'secret?', background_tasks: [] }],
     ['StopFailure', { error_details: 'secret' }], ['Interrupt', { reason: 'secret' }],
   ]) {
     const next = nextWaiting(payload(name, fields), { marker: null, now: 42 });
